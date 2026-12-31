@@ -1,49 +1,111 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YAARON KI LUDO</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YAARON KI LUDO</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:12px}main{max-width:620px;margin:auto}.logo{font-size:27px;font-weight:900;color:#ffd34e;margin:12px}.panel{background:#1f2d40;padding:13px;border-radius:14px;margin:12px 0}input,select,button{font-size:15px;padding:11px;border:0;border-radius:8px;margin:4px;max-width:100%}input,select{width:90%}button{background:#ffd34e;color:#172033;font-weight:bold}button.alt{background:#65d6b2}#status{min-height:22px;color:#a9f0d8}.board{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:#26354a;padding:3px;border-radius:8px;max-width:510px;margin:12px auto;aspect-ratio:1}.cell{background:#f2f4f8;color:#172033;display:flex;align-items:center;justify-content:center;font-size:clamp(7px,2.4vw,13px);min-width:0;position:relative}.red{background:#f4aaaa}.green{background:#a8e5bd}.yellow{background:#f5e79b}.blue{background:#a8c9f2}.home{font-size:clamp(7px,2vw,11px);font-weight:bold}.token{border:1px solid #222;border-radius:50%;width:90%;height:90%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#111;cursor:pointer}.tred{background:#e53935}.tgreen{background:#16a34a}.tblue{background:#2563eb;color:white}.tyellow{background:#facc15}.token:disabled{opacity:.6}.legend{display:flex;justify-content:space-around;flex-wrap:wrap;gap:5px;font-size:13px}
-</style></head><body><main>
-<div class="logo">⚜ YAARON KI LUDO ⚜</div><p>Four colours • Four tokens each</p>
-<div class="panel"><input id="myName" maxlength="16" placeholder="Your name"><div><select id="count"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4" selected>4 Players</option></select><button onclick="startLocal()">OFFLINE GAME</button></div></div>
-<div class="panel"><button class="alt" onclick="createRoom()">CREATE ONLINE ROOM</button><br><input id="code" maxlength="6" placeholder="Room code"><button onclick="joinRoom()">JOIN ROOM</button><p id="roomInfo"></p></div>
-<div class="panel"><div id="status">Connecting...</div><div class="legend"><span>🔴 Red</span><span>🟢 Green</span><span>🔵 Blue</span><span>🟡 Yellow</span></div>
-<div id="board" class="board"></div><h3 id="turn">Start a game</h3><button onclick="roll()">🎲 ROLL DICE</button> <b id="dice">—</b><p id="hint">Roll a 6 to bring a token out.</p><div id="tokenChoices"></div></div>
-<small>Development build. Online play requires Firebase connection and host online.</small>
+:root{--red:#e53935;--green:#2e9d55;--yellow:#f4c430;--blue:#2878d0}
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#fff;font-family:system-ui,Arial,sans-serif}
+header{text-align:center;padding:18px 10px;background:#17243a}h1{margin:0;color:#ffd65a;letter-spacing:2px}header p{margin:5px 0 0;color:#cbd5e1;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}.panel{background:#1b2940;border:1px solid #33445f;border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select{font:inherit;border:0;border-radius:9px;padding:11px}button{background:#ffd65a;color:#172033;font-weight:800;cursor:pointer}button.secondary{background:#344862;color:white}button:disabled{opacity:.45}input,select{min-width:0;flex:1;background:#fff;color:#172033}
+#status{color:#cbd5e1;min-height:24px}.board-wrap{display:flex;justify-content:center}.board{width:min(94vw,570px);aspect-ratio:1;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:#f5f1e8;border:5px solid #e8e1d3;border-radius:8px;overflow:hidden}
+.cell{border:1px solid #b9b5ad;display:flex;align-items:center;justify-content:center;position:relative;color:#222;font-size:clamp(7px,2.2vw,13px);font-weight:700}
+.home{grid-column:span 6;grid-row:span 6;display:grid;place-items:center}
+.home.red{background:#ef7773}.home.green{background:#7bcf91}.home.yellow{background:#f4dc70}.home.blue{background:#78b6ed}
+.base{width:76%;height:76%;background:#fff;border:2px solid #555;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:8%}
+.token{width:65%;aspect-ratio:1;border-radius:50%;border:2px solid #333;box-shadow:inset 0 -3px #0003;cursor:pointer}
+.token.red{background:var(--red)}.token.green{background:var(--green)}.token.yellow{background:var(--yellow)}.token.blue{background:var(--blue)}
+.track{background:#fff}.safe:after{content:"★";color:#555}.center{grid-column:7/span 3;grid-row:7/span 3;background:conic-gradient(var(--green) 0 25%,var(--yellow) 25% 50%,var(--blue) 50% 75%,var(--red) 75%);border:1px solid #555}
+.controls{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap}.dice{font-size:38px;background:#fff;color:#172033;border-radius:12px;width:64px;height:64px;display:grid;place-items:center}
+.small{font-size:12px;color:#b8c6d9}.hidden{display:none}
+@media(max-width:420px){main{padding:8px}.panel{padding:10px}}
+</style></head>
+<body>
+<header><h1>⚜ YAARON KI LUDO ⚜</h1><p>Play together • Offline and online room prototype</p></header>
+<main>
+<section class="panel">
+ <div class="row"><select id="mode"><option value="local">Offline — one phone</option><option value="online">Online — room</option></select>
+ <select id="count"><option value="2">2 Players</option><option value="3">3 Players</option><option value="4" selected>4 Players</option></select>
+ <input id="name" maxlength="16" placeholder="Your name" value="Player 1"><button id="start">Start game</button></div>
+ <div id="online" class="hidden" style="margin-top:10px"><div class="row"><button id="create">Create room</button><input id="room" placeholder="Room code" maxlength="6"><button id="join" class="secondary">Join room</button></div><p class="small">Online room syncing needs your Firebase project configuration in this file. The offline game works without Firebase.</p></div>
+ <p id="status">Choose Offline and tap Start game.</p>
+</section>
+<section class="panel">
+ <div class="board-wrap"><div class="board" id="board"></div></div>
+</section>
+<section class="panel">
+ <div class="controls"><div><div class="small" id="turn">Current turn: —</div><div class="dice" id="dice">⚄</div></div><button id="roll" disabled>ROLL DICE</button></div>
+ <p class="small">Roll a 6 to bring a token out. Tap one of your highlighted tokens to move. Reach the centre with all four tokens to win. Safe squares are marked ★.</p>
+ <div id="players" class="row"></div>
+</section>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyAvYz7fjNsSIdxmLp3CJo7TF-2A18HdeTc",authDomain:"yaaron-ki-ludo.firebaseapp.com",databaseURL:"https://yaaron-ki-ludo-default-rtdb.firebaseio.com",projectId:"yaaron-ki-ludo",storageBucket:"yaaron-ki-ludo.firebasestorage.app",messagingSenderId:"991574732754",appId:"1:991574732754:web:16ff838508330d1036e20b"};
-firebase.initializeApp(firebaseConfig);const db=firebase.database();let uid=null,ref=null,code="",g=null,online=false,host=false,actionSeen={};
-const $=id=>document.getElementById(id),C=["red","green","blue","yellow"],EM=["🔴","🟢","🔵","🟡"];
-const path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
-const starts=[0,13,26,39], safe=[0,8,13,21,26,34,39,47];
-const lanes=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
-const bases=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],[[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
-const names=["Red","Green","Blue","Yellow"];
-firebase.auth().signInAnonymously().then(x=>{uid=x.user.uid;$("status").textContent="Firebase connected."}).catch(e=>$("status").textContent="Firebase login error: "+e.message);
-function playerName(){return $("myName").value.trim()||"Player"}
-function fresh(n,ids=[]){return {n,ids,names:Array.from({length:n},(_,i)=>i===0?playerName():names[i]),pos:Array.from({length:n},()=>[-1,-1,-1,-1]),turn:0,dice:0,rolled:false}}
-function setStatus(s){$("status").textContent=s}
-function startLocal(){online=false;ref=null;let n=+$("count").value;g=fresh(n);g.names=Array.from({length:n},(_,i)=>i===0?playerName():names[i]);draw()}
-async function createRoom(){try{if(!uid)throw Error("Firebase not connected yet.");code=Math.random().toString(36).slice(2,8).toUpperCase();ref=db.ref("rooms/"+code);host=true;online=true;g=fresh(1,[uid]);g.names=[playerName()];await ref.set({host:uid,players:{[uid]:{name:playerName()}},game:g,createdAt:firebase.database.ServerValue.TIMESTAMP});$("code").value=code;$("roomInfo").textContent="Share code: "+code;listen();watchActions()}catch(e){setStatus("Create failed: "+e.message)}}
-async function joinRoom(){try{if(!uid)throw Error("Firebase not connected yet.");let c=$("code").value.trim().toUpperCase(),r=db.ref("rooms/"+c),s=await r.get();if(!s.exists())throw Error("Room not found.");let d=s.val(),p=d.players||{};if(Object.keys(p).length>=4)throw Error("Room full.");if(p[uid])throw Error("Already joined.");await r.child("players/"+uid).set({name:playerName()});ref=r;code=c;host=false;online=true;$("roomInfo").textContent="Joined "+code;listen()}catch(e){setStatus("Join failed: "+e.message)}}
-function listen(){ref.on("value",s=>{if(!s.exists())return;let d=s.val(),p=Object.entries(d.players||{});if(d.game){g=d.game;g.ids=p.map(x=>x[0]);g.names=p.map(x=>x[1].name);g.n=g.names.length;while(g.pos.length<g.n)g.pos.push([-1,-1,-1,-1]);} $("roomInfo").textContent="Room "+code+" • "+p.length+"/4 players";draw()})}
-function watchActions(){ref.child("actions").on("child_added",async s=>{if(!host||actionSeen[s.key])return;actionSeen[s.key]=true;let a=s.val(),idx=g.ids.indexOf(a.uid);if(idx===g.turn&&g.rolled===false){let d=6;applyRoll(d);await ref.child("game").set(g)}await s.ref.remove()})}
-function locFor(p,t){let v=p[t];if(v<0)return bases[p].length?bases[p][t]:[0,0];if(v<52)return path[(starts[p]+v)%52];if(v<57)return lanes[p][v-52];return lanes[p][4]}
-function tokenAt(p,t){let [r,c]=locFor(p,t);return [r,c]}
-function draw(){if(!g)return;let b=$("board");b.innerHTML="";let map={};for(let p=0;p<g.n;p++)for(let t=0;t<4;t++){let [r,c]=tokenAt(p,t);let k=r+","+c;(map[k]??=[]).push([p,t])}
-for(let r=0;r<15;r++)for(let c=0;c<15;c++){let d=document.createElement("div");d.className="cell";let zone=(r<6&&c<6)?0:(r<6&&c>8)?1:(r>8&&c>8)?2:(r>8&&c<6)?3:-1;if(zone>=0){d.classList.add(C[zone]);d.classList.add("home");d.textContent="HOME"}else if((r===7||c===7)||path.some(x=>x[0]===r&&x[1]===c)){d.style.background="#fff"}else d.style.background="#d9e1eb";
-if(r===7&&c===7)d.textContent="⚜";let k=r+","+c;if(map[k]){d.innerHTML="";map[k].forEach(([p,t])=>{let s=document.createElement("span");s.className="token t"+C[p];s.textContent=t+1;d.appendChild(s)})}
-if(g.rolled&&g.turn===myIndex()&&g.pos[g.turn].some(v=>v===-1||v<57)){/* selectable tokens rendered below */}
-b.appendChild(d)}
-$("turn").textContent="Turn: "+(g.names[g.turn]||"Player");$("dice").textContent=g.dice?"Dice "+g.dice:"—";$("tokenChoices").innerHTML="";
-if(g.rolled){let opts=legal(g.turn,g.dice);opts.forEach(t=>{let bt=document.createElement("button");bt.textContent="Move token "+(t+1);bt.onclick=()=>move(t);$("tokenChoices").appendChild(bt)});$("hint").textContent=opts.length?"Choose a token to move.":"No valid move. Turn will pass.";if(!opts.length)setTimeout(pass,800)}else $("hint").textContent="Roll a 6 to bring a token out."}
-function myIndex(){return online?g.ids.indexOf(uid):g.turn}
-function legal(p,d){return g.pos[p].map((v,t)=>({v,t})).filter(x=>x.v<57&&(x.v>=0||d===6)).map(x=>x.t)}
-function applyRoll(d){g.dice=d;g.rolled=true}
-async function roll(){if(!g)return setStatus("Start a game first.");let p=online?g.ids.indexOf(uid):g.turn;if(p<0)return;if(p!==g.turn)return setStatus("Wait for your turn.");if(online&&!host){try{await ref.child("actions/"+uid).set({uid,kind:"roll",time:Date.now()});setStatus("Roll request sent to host.");return}catch(e){return setStatus("Request failed: "+e.message)}}applyRoll(1+Math.floor(Math.random()*6));draw();if(online)await ref.child("game").set(g)}
-async function move(t){let p=g.turn,d=g.dice,v=g.pos[p][t];if(v<0){if(d!==6)return;g.pos[p][t]=0}else g.pos[p][t]=Math.min(57,v+d);
-let newv=g.pos[p][t];if(newv<52&&!safe.includes((starts[p]+newv)%52)){for(let q=0;q<g.n;q++)if(q!==p)for(let z=0;z<4;z++){let ov=g.pos[q][z];if(ov>=0&&ov<52&&((starts[q]+ov)%52)===((starts[p]+newv)%52))g.pos[q][z]=-1}}
-g.rolled=false;if(d!==6)g.turn=(p+1)%g.n;draw();if(online&&host)await ref.child("game").set(g);else if(online&&!host)await ref.child("actions/"+uid).set({uid,kind:"move",token:t,dice:d,time:Date.now()})}
-function pass(){if(!g||!g.rolled)return;g.rolled=false;g.turn=(g.turn+1)%g.n;draw();if(online&&host)ref.child("game").set(g)}
+const C=['red','green','yellow','blue'],names=['Red','Green','Yellow','Blue'];
+const $=id=>document.getElementById(id);
+let n=4,turn=0,dice=0,players=[],started=false;
+const path=[];
+for(let c=0;c<6;c++)path.push([6, c]);
+for(let r=5;r>=0;r--)path.push([r,6]);
+for(let c=7;c<=8;c++)path.push([0,c]);
+for(let r=1;r<=5;r++)path.push([r,8]);
+for(let c=9;c<=14;c++)path.push([6,c]);
+for(let r=7;r<=8;r++)path.push([r,14]);
+for(let c=13;c>=9;c--)path.push([8,c]);
+for(let r=9;r<=14;r++)path.push([r,8]);
+for(let c=7;c>=6;c--)path.push([14,c]);
+for(let r=13;r>=9;r--)path.push([r,6]);
+for(let c=5;c>=0;c--)path.push([8,c]);
+for(let r=7;r>=6;r--)path.push([r,0]);
+const starts=[0,13,26,39],homes=[[1,1],[1,9],[9,9],[9,1]];
+const safe=[0,8,13,21,26,34,39,47];
+function makeBoard(){
+ const b=$('board');b.innerHTML='';
+ // base quadrants
+ const specs=[['red',1,1],['green',1,10],['yellow',10,10],['blue',10,1]];
+ specs.forEach(([col,r,c])=>{let h=document.createElement('div');h.className='home '+col;h.style.gridRow=r+'/span 5';h.style.gridColumn=c+'/span 5';let base=document.createElement('div');base.className='base';base.id='base-'+col;h.append(base);b.append(h)});
+ // track positions
+ path.forEach(([r,c],i)=>{let el=document.createElement('div');el.className='cell track'+(safe.includes(i)?' safe':'');el.style.gridRow=(r+1);el.style.gridColumn=(c+1);el.dataset.path=i;b.append(el)});
+ let center=document.createElement('div');center.className='cell center';b.append(center);
+}
+function init(){
+ n=+$('count').value;turn=0;dice=0;started=true;
+ players=Array.from({length:n},(_,i)=>({name:i===0?($('name').value.trim()||'Player 1'):names[i],tokens:[-1,-1,-1,-1]}));
+ makeBoard();render();$('status').textContent='Game started. '+players[0].name+' rolls first.';$('roll').disabled=false;
+}
+function render(){
+ document.querySelectorAll('.base').forEach(x=>x.innerHTML='');
+ document.querySelectorAll('[data-path]').forEach(x=>x.innerHTML='');
+ players.forEach((p,pi)=>p.tokens.forEach((pos,ti)=>{
+  let t=document.createElement('button');t.className='token '+C[pi];t.title=p.name+' token '+(ti+1);
+  t.style.width='72%';t.style.padding='0';t.style.border='2px solid #222';
+  t.onclick=()=>move(pi,ti);
+  if(pos<0){let base=$('base-'+C[pi]);if(base)base.append(t)}
+  else {let idx=(starts[pi]+pos)%52;let cell=document.querySelector('[data-path="'+idx+'"]');if(cell){t.style.width='45%';cell.append(t)}}
+ }));
+ $('turn').textContent='Current turn: '+(players[turn]?.name||'—');
+ $('players').innerHTML=players.map((p,i)=>'<span style="background:'+['#b52e2b','#237d43','#b48d08','#2365ae'][i]+';padding:7px 10px;border-radius:8px">'+p.name+'</span>').join('');
+}
+function roll(){
+ if(!started)return;dice=Math.floor(Math.random()*6)+1;$('dice').textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][dice];$('status').textContent=players[turn].name+' rolled '+dice+'. Tap a token.';
+ const p=players[turn];let valid=p.tokens.some(x=>x<0?dice===6:x+dice<=57);
+ if(!valid){setTimeout(next,650)}
+}
+function move(pi,ti){
+ if(!started||pi!==turn||!dice)return;
+ let p=players[pi],pos=p.tokens[ti];
+ if(pos<0){if(dice!==6)return;p.tokens[ti]=0}
+ else {if(pos+dice>57)return;p.tokens[ti]+=dice}
+ let newpos=p.tokens[ti];
+ if(newpos>=0&&newpos<51){let landed=(starts[pi]+newpos)%52;if(!safe.includes(landed)){players.forEach((other,oi)=>{if(oi!==pi)other.tokens=other.tokens.map(v=>v>=0&&v<51&&(starts[oi]+v)%52===landed?-1:v)})}}
+ render();
+ if(p.tokens.every(x=>x===57)){$('status').textContent=p.name+' wins! 🎉';$('roll').disabled=true;started=false;return}
+ if(dice!==6)next();else{$('status').textContent=p.name+' gets another turn!';}
+}
+function next(){dice=0;$('dice').textContent='⚄';turn=(turn+1)%n;render();$('status').textContent=players[turn].name+' ka turn. Roll the dice.'}
+$('start').onclick=init;$('roll').onclick=roll;
+$('mode').onchange=()=>{$('online').classList.toggle('hidden',$('mode').value!=='online')};
+$('create').onclick=()=>{$('status').textContent='Room creation is not connected yet. Add Firebase configuration to enable online play.'};
+$('join').onclick=()=>{$('status').textContent='Room joining is not connected yet. Add Firebase configuration to enable online play.'};
+makeBoard();
 </script></body></html>
