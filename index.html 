@@ -1,1 +1,64 @@
-*plus
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaaron Ki Ludo</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#101b45,#51258a);
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.box {
+  width: 85%;
+  max-width: 400px;
+  padding: 25px;
+  background: #ffffff18;
+  border: 1px solid #ffffff55;
+  border-radius: 22px;
+}
+h1 { color: #ffd84d; }
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: bold;
+  background: #ffd84d;
+  color: #202044;
+}
+#dice { font-size: 65px; margin: 15px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🎲 YAARON KI LUDO</h1>
+  <p>Khelo doston ke saath!</p>
+  <button onclick="start(2)">2 Khiladi</button>
+  <button onclick="start(4)">4 Khiladi</button>
+  <button onclick="alert('Online room feature agle step mein add hoga!')">Online Room Banao</button>
+  <button onclick="alert('Room joining agle step mein add hogi!')">Join Room</button>
+  <div id="game"></div>
+</div>
+<script>
+function start(players) {
+ document.getElementById("game").innerHTML =
+ '<h2>'+players+' Khiladi</h2><div id="dice">🎲</div><button onclick="roll()">Dice Roll Karo</button>';
+}
+function roll() {
+ document.getElementById("dice").innerText =
+ ['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];
+}
+</script>
+</body>
+</html>
