@@ -6,76 +6,88 @@
 <title>Yaaron Ki Ludo</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#101b45,#51258a);font-family:Arial;color:white;text-align:center}
-.box{width:90%;max-width:420px;padding:25px;background:#ffffff18;border:1px solid #ffffff55;border-radius:22px}
-h1{color:#ffd84d}
-button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:12px;font-size:17px;font-weight:bold;background:#ffd84d;color:#202044}
-#dice{font-size:65px;margin:15px}
-#status{font-size:14px;color:#baffc9}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#17104b,#392080,#111b49);
+ color:white;text-align:center;min-height:100vh;
+}
+header{padding:25px 10px}
+h1{font-size:34px;color:#ffd83d;margin:10px 0}
+.tag{color:#ddd;font-size:14px}
+.coins{background:#252052;border:1px solid #ffd83d;
+ border-radius:30px;padding:12px;margin:10px auto;width:150px}
+main{max-width:420px;margin:auto;padding:12px}
+.card{background:#ffffff12;border:1px solid #ffffff30;
+ border-radius:22px;padding:20px;margin:15px 0}
+h2{color:#ffdc52}
+button{
+ width:100%;padding:16px;margin:8px 0;
+ border:0;border-radius:14px;font-size:17px;
+ font-weight:bold;cursor:pointer;color:#211747;
+ background:linear-gradient(90deg,#ffe45b,#ffb72d);
+}
+button.blue{background:linear-gradient(90deg,#65d9ff,#398cff)}
+button.green{background:linear-gradient(90deg,#65efad,#20bd77)}
+button.red{background:linear-gradient(90deg,#ff8b9d,#ff5269)}
+input{
+ width:100%;padding:15px;border-radius:12px;
+ border:0;margin:10px 0;font-size:17px;text-align:center
+}
+#message{color:#ffe45b;margin:15px}
+footer{padding:20px;color:#bbb;font-size:12px}
 </style>
 </head>
 <body>
-<div class="box">
-<h1>🎲 YAARON KI LUDO</h1>
-<p>Khelo doston ke saath!</p>
-<p id="status">Connecting to Firebase...</p>
-<button onclick="start(2)">2 Khiladi</button>
-<button onclick="start(4)">4 Khiladi</button>
-<button onclick="createRoom()">Online Room Banao</button>
-<button onclick="joinRoom()">Join Room</button>
-<div id="game"></div>
-</div>
+<header>
+ <div style="font-size:45px">🎲</div>
+ <h1>YAARON KI LUDO</h1>
+ <div class="tag">Play Together • Win Together</div>
+ <div class="coins">🪙 1,000 Coins</div>
+</header>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+<main>
+ <div class="card">
+  <h2>🎮 PLAY GAME</h2>
+  <button onclick="play('2 Players')">👥 2 PLAYERS</button>
+  <button class="blue" onclick="play('4 Players')">👥 4 PLAYERS</button>
+  <button class="green" onclick="room('create')">🌐 CREATE ONLINE ROOM</button>
+  <button class="red" onclick="room('join')">🔑 JOIN ROOM</button>
+ </div>
 
-const config = {
-  apiKey: AIzaSyDYkc9afpYEcJ_ZhBww0cjyHeo2rFHRGYk"
-  authDomain: "yaaron-ki-ludo.firebaseapp.com",
-  databaseURL: "https://yaaron-ki-ludo-default-rtdb.firebaseio.com",
-  projectId: "yaaron-ki-ludo",
-  storageBucket: "yaaron-ki-ludo.firebasestorage.app",
-  messagingSenderId: "991574732754",
-  appId: "1:991574732754:android:e43cd74692f2202e36e20b"
-};
+ <div class="card">
+  <h2>🏆 GAME MODES</h2>
+  <button class="blue" onclick="play('Team 2 vs 2')">🤝 TEAM 2 VS 2</button>
+  <button onclick="play('Computer')">🤖 PLAY WITH COMPUTER</button>
+ </div>
+ <div id="message">Welcome to Yaaron Ki Ludo ❤️</div>
+</main>
 
-let db;
-try {
- const app = initializeApp(config);
- db = getDatabase(app);
- document.getElementById("status").innerText = "Firebase connected (connection not yet verified)";
-} catch(e) {
- document.getElementById("status").innerText = "Firebase setup incomplete";
- console.error(e);
+<footer>YAARON KI LUDO • Made for Friends</footer>
+
+<script>
+function play(mode){
+ document.getElementById('message').innerText=
+ mode+' selected. Game mode setup coming next!';
 }
-
-function start(players) {
- document.getElementById("game").innerHTML =
- `<h2>${players} Khiladi</h2><div id="dice">🎲</div><button id="roll">Dice Roll Karo</button>`;
- document.getElementById("roll").onclick = () => {
- document.getElementById("dice").innerText =
- ["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];
- };
+function room(type){
+ let msg=document.getElementById('message');
+ if(type==='create'){
+  msg.innerHTML='CREATE ROOM<br><input id="roomname" placeholder="Enter your name"><button onclick="makeRoom()">CREATE</button>';
+ }else{
+  msg.innerHTML='JOIN ROOM<br><input id="roomcode" placeholder="Enter room code"><button onclick="joinRoom()">JOIN</button>';
+ }
 }
-
-async function createRoom() {
- if(!db){alert("Firebase setup incomplete");return;}
- const id = Math.random().toString(36).slice(2,8).toUpperCase();
- try {
- await set(ref(db,"rooms/"+id),{status:"waiting",players:1,createdAt:Date.now()});
- alert("Room code: "+id);
- } catch(e) {alert("Database permission ya connection issue hai.");}
+function makeRoom(){
+ let name=document.getElementById('roomname').value;
+ if(!name.trim()){alert('Enter your name');return;}
+ document.getElementById('message').innerText=
+ 'Hello '+name+'! Online room system will be connected next.';
 }
-
-async function joinRoom() {
- if(!db){alert("Firebase setup incomplete");return;}
- const id = prompt("Room code likhein:");
- if(!id)return;
- try {
- const snap = await get(child(ref(db),"rooms/"+id.toUpperCase()));
- alert(snap.exists() ? "Room mil gaya!" : "Room nahi mila.");
- } catch(e) {alert("Database permission ya connection issue hai.");}
+function joinRoom(){
+ let code=document.getElementById('roomcode').value;
+ if(!code.trim()){alert('Enter room code');return;}
+ document.getElementById('message').innerText=
+ 'Room code: '+code+'. Online connection will be added next.';
 }
 </script>
 </body>
