@@ -71,8 +71,28 @@ function moveToken(p,t){if(!game||p!==game.turn||!game.rolled)return;let v=game.
  game.rolled=false;let extra=game.dice===6;game.dice=0;if(!game.finished&&!extra)game.turn=(game.turn+1)%game.n;else if(extra)say("Six! "+names[p]+" ki extra turn.");render();sync()}
 cvs.addEventListener("click",e=>{if(!game)return;let r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*15,y=(e.clientY-r.top)/r.height*15,p=game.turn;for(let t=0;t<4;t++){let v=game.tokens[p][t],px,py;if(v<0)[px,py]=yards[p][t];else if(v>=52){[px,py]=home[p];}else{[px,py]=path[(starts[p]+v)%52];px+=.5;py+=.5}if(Math.hypot(x-px,y-py)<.65){moveToken(p,t);return}}});
 document.getElementById("roll").onclick=()=>roll();
-document.getElementById("newLocal").onclick=()=>{fresh(+document.getElementById("count").value);say("Local game started. "+names[0]+" ki turn.")};
-async function createRoom(){if(!db||!uid){say("Firebase sign-in abhi ready nahi. Thori dair baad try karo.");return}try{let code=Math.random().toString(36).slice(2,8).toUpperCase();roomRef=db.ref("rooms/"+code);let n=+document.getElementById("count").value;fresh(n);online=true;await roomRef.set({host:uid,players:{[uid]:{name:"Player 1"}},game,createdAt:firebase.database.ServerValue.TIMESTAMP});roomCode=code;document.getElementById("roomCode").value=code;say("Room "+code+" create ho gaya. Doston ko code bhejo.");listenRoom()}catch(e){say("Room create nahi hua: "+e.message)}}
+async function createRoom(){
+ if(!db||!uid){say("Firebase sign-in abhi ready nahi.");return}
+ try{
+  let code=Math.random().toString(36).slice(2,8).toUpperCase();
+  roomRef=db.ref("rooms/"+code);
+  let n=+document.getElementById("count").value;
+  fresh(n);
+  online=true;
+  await roomRef.set({
+   host:uid,
+   players:{[uid]:{name:"Player 1"}},
+   game,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+  roomCode=code;
+  document.getElementById("roomCode").value=code;
+  say("Room "+code+" create ho gaya. Doston ko code bhejo.");
+  listenRoom();
+ }catch(e){
+  say("Room create nahi hua: "+e.message);
+ }
+}
 async function joinRoom(){if(!db||!uid){say("Firebase sign-in ready nahi.");return}let code=document.getElementById("roomCode").value.trim().toUpperCase();if(!code){say("Room code likho.");return}try{roomRef=db.ref("rooms/"+code);let s=await roomRef.get();if(!s.exists())throw Error("Room nahi mila");let data=s.val(),players=data.players||{};if(!players[uid]&&Object.keys(players).length>=data.game.n)throw Error("Room full hai");players[uid]={name:"Player "+(Object.keys(players).length+1)};await roomRef.child("players").set(players);roomCode=code;online=true;game=data.game;listenRoom();say("Room join ho gaya: "+code)}catch(e){say("Join error: "+e.message)}}
 function listenRoom(){if(!roomRef)return;roomRef.on("value",s=>{if(!s.exists())return;let d=s.val();if(d.game){game=d.game;render()}let count=Object.keys(d.players||{}).length;say("Online room "+roomCode+" • "+count+" player(s). Host ko game start karna hoga.")})}
 async function sync(){if(online&&roomRef&&game){try{await roomRef.child("game").set(game)}catch(e){say("Sync error: "+e.message)}}}
