@@ -6,58 +6,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yaaron Ki Ludo</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(135deg,#101b45,#51258a);
-  color: white;
-  text-align: center;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.box {
-  width: 85%;
-  max-width: 400px;
-  padding: 25px;
-  background: #ffffff18;
-  border: 1px solid #ffffff55;
-  border-radius: 22px;
-}
-h1 { color: #ffd84d; }
-button {
-  width: 100%;
-  padding: 15px;
-  margin: 8px 0;
-  border: 0;
-  border-radius: 12px;
-  font-size: 17px;
-  font-weight: bold;
-  background: #ffd84d;
-  color: #202044;
-}
-#dice { font-size: 65px; margin: 15px; }
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#101b45,#51258a);font-family:Arial;color:white;text-align:center}
+.box{width:90%;max-width:420px;padding:25px;background:#ffffff18;border:1px solid #ffffff55;border-radius:22px}
+h1{color:#ffd84d}
+button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:12px;font-size:17px;font-weight:bold;background:#ffd84d;color:#202044}
+#dice{font-size:65px;margin:15px}
+#status{font-size:14px;color:#baffc9}
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>🎲 YAARON KI LUDO</h1>
-  <p>Khelo doston ke saath!</p>
-  <button onclick="start(2)">2 Khiladi</button>
-  <button onclick="start(4)">4 Khiladi</button>
-  <button onclick="alert('Online room feature agle step mein add hoga!')">Online Room Banao</button>
-  <button onclick="alert('Room joining agle step mein add hogi!')">Join Room</button>
-  <div id="game"></div>
+<h1>🎲 YAARON KI LUDO</h1>
+<p>Khelo doston ke saath!</p>
+<p id="status">Connecting to Firebase...</p>
+<button onclick="start(2)">2 Khiladi</button>
+<button onclick="start(4)">4 Khiladi</button>
+<button onclick="createRoom()">Online Room Banao</button>
+<button onclick="joinRoom()">Join Room</button>
+<div id="game"></div>
 </div>
-<script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+const config = {
+  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
+  authDomain: "yaaron-ki-ludo.firebaseapp.com",
+  databaseURL: "https://yaaron-ki-ludo-default-rtdb.firebaseio.com",
+  projectId: "yaaron-ki-ludo",
+  storageBucket: "yaaron-ki-ludo.firebasestorage.app",
+  messagingSenderId: "991574732754",
+  appId: "1:991574732754:android:e43cd74692f2202e36e20b"
+};
+
+let db;
+try {
+ const app = initializeApp(config);
+ db = getDatabase(app);
+ document.getElementById("status").innerText = "Firebase connected (connection not yet verified)";
+} catch(e) {
+ document.getElementById("status").innerText = "Firebase setup incomplete";
+ console.error(e);
+}
+
 function start(players) {
  document.getElementById("game").innerHTML =
- '<h2>'+players+' Khiladi</h2><div id="dice">🎲</div><button onclick="roll()">Dice Roll Karo</button>';
-}
-function roll() {
+ `<h2>${players} Khiladi</h2><div id="dice">🎲</div><button id="roll">Dice Roll Karo</button>`;
+ document.getElementById("roll").onclick = () => {
  document.getElementById("dice").innerText =
- ['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];
+ ["⚀","⚁","⚂","⚃","⚄","⚅"][Math.floor(Math.random()*6)];
+ };
+}
+
+async function createRoom() {
+ if(!db){alert("Firebase setup incomplete");return;}
+ const id = Math.random().toString(36).slice(2,8).toUpperCase();
+ try {
+ await set(ref(db,"rooms/"+id),{status:"waiting",players:1,createdAt:Date.now()});
+ alert("Room code: "+id);
+ } catch(e) {alert("Database permission ya connection issue hai.");}
+}
+
+async function joinRoom() {
+ if(!db){alert("Firebase setup incomplete");return;}
+ const id = prompt("Room code likhein:");
+ if(!id)return;
+ try {
+ const snap = await get(child(ref(db),"rooms/"+id.toUpperCase()));
+ alert(snap.exists() ? "Room mil gaya!" : "Room nahi mila.");
+ } catch(e) {alert("Database permission ya connection issue hai.");}
 }
 </script>
 </body>
